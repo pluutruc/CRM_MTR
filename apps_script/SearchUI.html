@@ -23,184 +23,151 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 16px;
+      padding: 10px 14px;
       font-family: 'Segoe UI', Roboto, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-size: 13px;
+      font-size: 12.5px;
     }
-    .container { max-width: 1440px; margin: 0 auto; }
+    .container { max-width: 1500px; margin: 0 auto; }
 
     .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
     .brand-logo {
-      width: 36px; height: 36px; border-radius: 10px;
+      width: 32px; height: 32px; border-radius: 8px;
       background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      color: #fff; font-weight: 800; font-size: 16px;
+      color: #fff; font-weight: 800; font-size: 13px;
       display: flex; align-items: center; justify-content: center;
     }
-    .brand-title { font-size: 17px; font-weight: 700; }
-    .brand-sub { font-size: 12px; color: var(--muted); }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      transition: all 0.15s;
-      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 6px 11px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px;
     }
     .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-active { background: var(--primary-soft); color: var(--primary); border-color: #93c5fd; }
 
     .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px; margin-bottom: 10px;
     }
     .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 12px;
     }
-    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-    .kpi-value { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--text); }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 17px; font-weight: 800; margin-top: 2px; }
+    .kpi-sub { font-size: 10.5px; color: var(--muted); }
 
     .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 10px;
     }
-    .search-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .search-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
     .search-input {
-      flex: 1; min-width: 240px; padding: 10px 14px;
-      border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none;
+      flex: 1; min-width: 240px; padding: 8px 12px;
+      border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 12.5px; outline: none;
     }
-    .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .search-input:focus { border-color: var(--primary); }
 
-    .preset-bar {
-      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center;
-    }
+    .preset-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
     .preset-chip {
-      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
       border: 1px solid var(--border); background: #f8fafc; color: #334155; cursor: pointer;
     }
     .preset-chip:hover { background: #e2e8f0; }
     .preset-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .filters-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 8px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px;
     }
     .filter-box label {
-      display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px;
+      display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); margin-bottom: 2px;
     }
     .filter-box select, .filter-box input {
-      width: 100%; padding: 6px 8px; border: 1px solid var(--border);
-      border-radius: 6px; background: #fff; font-size: 12px; color: var(--text);
+      width: 100%; padding: 5px 7px; border: 1px solid var(--border);
+      border-radius: 6px; background: #fff; font-size: 11.5px; color: var(--text);
     }
 
     .toolbar {
       display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
     }
-    .view-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fff; }
+    .view-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; background: #fff; }
     .view-switch button {
-      border: none; background: transparent; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--muted);
+      border: none; background: transparent; padding: 5px 11px; font-size: 11.5px; font-weight: 600; cursor: pointer; color: var(--muted);
     }
     .view-switch button.active { background: var(--primary); color: #fff; }
 
     .table-wrap {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; overflow: auto; max-height: 520px;
+      border-radius: 8px; overflow: auto; height: calc(100vh - 340px); min-height: 260px;
     }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     thead th {
       position: sticky; top: 0; background: #f8fafc; border-bottom: 2px solid var(--border);
-      text-align: left; padding: 9px 10px; font-weight: 700; color: #334155;
+      text-align: left; padding: 8px 9px; font-weight: 700; color: #334155;
       white-space: nowrap; z-index: 1; cursor: pointer; user-select: none;
     }
     thead th:hover { background: #e2e8f0; }
     tbody td {
-      padding: 8px 10px; border-bottom: 1px solid #f1f5f9;
-      max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      padding: 6px 9px; border-bottom: 1px solid #f1f5f9;
+      max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     tbody tr { cursor: pointer; }
     tbody tr:hover { background: var(--primary-soft); }
 
     .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 12px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px;
+      max-height: calc(100vh - 340px); overflow: auto; padding-right: 4px;
     }
     .data-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
-      display: flex; flex-direction: column; gap: 6px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 5px;
     }
-    .data-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.08); border-color: #93c5fd; }
-    .dc-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .dc-order { font-weight: 800; color: var(--primary); font-size: 13px; }
-    .dc-title { font-weight: 700; font-size: 13.5px; color: var(--text); line-height: 1.3; }
-    .dc-sub { font-size: 12px; color: var(--muted); }
-    .dc-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+    .data-card:hover { border-color: #93c5fd; box-shadow: 0 4px 12px rgba(15,23,42,0.07); }
+    .dc-head { display: flex; justify-content: space-between; align-items: center; }
+    .dc-order { font-weight: 800; color: var(--primary); font-size: 12.5px; }
+    .dc-title { font-weight: 700; font-size: 13px; color: var(--text); }
+    .dc-sub { font-size: 11.5px; color: var(--muted); }
+    .dc-badges { display: flex; gap: 4px; flex-wrap: wrap; }
     .dc-foot {
-      display: flex; justify-content: space-between; align-items: center;
-      border-top: 1px solid #f1f5f9; padding-top: 8px; margin-top: 4px; font-size: 12px;
+      display: flex; justify-content: space-between; border-top: 1px solid #f1f5f9;
+      padding-top: 6px; margin-top: 2px; font-size: 11.5px;
     }
 
-    .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
-    }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600; }
     .badge-ok { background: var(--ok-bg); color: var(--ok-tx); }
     .badge-warn { background: var(--warn-bg); color: var(--warn-tx); }
     .badge-err { background: var(--err-bg); color: var(--err-tx); }
 
-    .loading { text-align: center; padding: 48px 16px; color: var(--muted); font-size: 14px; }
+    .loading { text-align: center; padding: 40px 16px; color: var(--muted); font-size: 13.5px; }
 
     .detail-overlay {
       display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      z-index: 100; align-items: center; justify-content: center; padding: 16px;
+      z-index: 100; align-items: center; justify-content: center; padding: 14px;
     }
     .detail-card {
-      background: #fff; border-radius: 12px; max-width: 880px; width: 100%;
-      max-height: 88vh; overflow: auto; padding: 18px 20px;
+      background: #fff; border-radius: 10px; max-width: 920px; width: 100%;
+      max-height: 90vh; overflow: auto; padding: 16px 18px;
       box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25);
     }
     .detail-head {
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; gap: 10px;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px;
     }
-    .detail-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;
-    }
-    .detail-item {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
-    }
-    .detail-item .k { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .detail-item .v { font-size: 12.5px; color: var(--text); margin-top: 2px; word-break: break-word; }
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+    .detail-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; }
+    .detail-item .k { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .detail-item .v { font-size: 12px; color: var(--text); margin-top: 2px; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -210,20 +177,20 @@
         <div class="brand-logo">CRM</div>
         <div>
           <div class="brand-title">Cổng Tra Cứu CRM — Khu Vực Miền Trung</div>
-          <div class="brand-sub" id="metaInfo">Đang kết nối dữ liệu...</div>
+          <div class="brand-sub" id="metaInfo">Đang tải dữ liệu...</div>
         </div>
       </div>
       <div class="topbar-actions">
-        <button class="btn" onclick="loadData()">🔄 Làm mới dữ liệu</button>
+        <button class="btn" onclick="loadData()">🔄 Làm mới</button>
         <button class="btn btn-primary" onclick="exportFilteredCsv()">⬇ Xuất CSV</button>
       </div>
     </div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Tổng hồ sơ khớp lọc</div>
+        <div class="kpi-label">Tổng hồ sơ khớp</div>
         <div class="kpi-value" id="kpiTotal">0</div>
-        <div class="kpi-sub" id="kpiTotalSub">Trên tổng 0 dòng</div>
+        <div class="kpi-sub" id="kpiTotalSub">Đang nạp...</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Đã lắp đặt</div>
@@ -242,7 +209,7 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Tổng giá trị HĐ</div>
-        <div class="kpi-value" id="kpiValue" style="font-size:17px;">0 đ</div>
+        <div class="kpi-value" id="kpiValue" style="font-size:15.5px;">0 đ</div>
         <div class="kpi-sub">Theo bộ lọc hiện tại</div>
       </div>
     </div>
@@ -253,14 +220,14 @@
           id="kwInput"
           class="search-input"
           type="text"
-          placeholder="Tìm kiếm nhanh không dấu: Mã đơn (ORD), Hợp đồng (CON), Số HĐ, MST, SĐT, Ticket FTEL, Tên KH / Cơ sở, Địa chỉ..."
+          placeholder="Tìm không dấu: Mã đơn (ORD), Hợp đồng (CON), Số HĐ, MST, SĐT, Ticket FTEL, Tên KH / Cơ sở..."
           oninput="applyFilters()"
         />
         <button class="btn" onclick="resetFilters()">✖ Xóa bộ lọc</button>
       </div>
 
       <div class="preset-bar">
-        <span style="font-size:11.5px; color:var(--muted); font-weight:600;">Lọc nhanh:</span>
+        <span style="font-size:11px; color:var(--muted); font-weight:600;">Lọc nhanh:</span>
         <button class="preset-chip active" data-preset="ALL" onclick="setPreset('ALL', this)">Tất cả</button>
         <button class="preset-chip" data-preset="NOT_INSTALLED" onclick="setPreset('NOT_INSTALLED', this)">Chưa lắp đặt</button>
         <button class="preset-chip" data-preset="INSTALLED_UNPAID" onclick="setPreset('INSTALLED_UNPAID', this)">Đã lắp - Chưa TT</button>
@@ -294,7 +261,7 @@
           <select id="fInstallStatus" onchange="applyFilters()"><option value="">-- Tất cả --</option></select>
         </div>
         <div class="filter-box">
-          <label>7. Tình trạng thanh toán</label>
+          <label>7. Thanh toán</label>
           <select id="fPaymentStatus" onchange="applyFilters()"><option value="">-- Tất cả --</option></select>
         </div>
         <div class="filter-box">
@@ -311,10 +278,10 @@
     <div class="toolbar">
       <div class="view-switch">
         <button id="btnTable" class="active" onclick="setView('table')">📋 Dạng Bảng</button>
-        <button id="btnCards" onclick="setView('cards')">🗂 Dạng Thẻ (Cards)</button>
+        <button id="btnCards" onclick="setView('cards')">🗂 Dạng Thẻ</button>
       </div>
-      <div style="font-size:12px; color:var(--muted);">
-        Bấm tiêu đề cột để sắp xếp • Bấm vào dòng/thẻ để xem đầy đủ chi tiết & Hóa đơn
+      <div style="font-size:11.5px; color:var(--muted);">
+        Bấm tiêu đề cột để sắp xếp • Bấm vào dòng/thẻ để xem đủ 51 cột chi tiết
       </div>
     </div>
 
@@ -322,7 +289,7 @@
       <div class="loading">⏳ Đang nạp dữ liệu từ Google Sheets...</div>
     </div>
 
-    <div style="margin-top: 12px; text-align: center;">
+    <div style="margin-top: 8px; text-align: center;">
       <button class="btn" id="loadMoreBtn" style="display: none;" onclick="showMore()">➕ Xem thêm 200 hồ sơ</button>
     </div>
   </div>
@@ -330,7 +297,7 @@
   <div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this) closeDetail()">
     <div class="detail-card">
       <div class="detail-head">
-        <strong id="detailTitle" style="font-size: 15px;">Chi tiết hồ sơ</strong>
+        <strong id="detailTitle" style="font-size: 14.5px;">Chi tiết hồ sơ</strong>
         <button class="btn" onclick="closeDetail()">Đóng ✖</button>
       </div>
       <div class="detail-grid" id="detailBody"></div>
@@ -345,6 +312,7 @@
     let ACTIVE_PRESET = 'ALL';
     let SORT_COL = '';
     let SORT_ASC = true;
+    let IS_READY = false;
 
     function normNoAccent(str) {
       return String(str || '')
@@ -376,19 +344,51 @@
     }
 
     function loadData() {
+      IS_READY = false;
+      const t0 = performance.now();
+      document.getElementById('metaInfo').textContent = 'Đang nạp dữ liệu...';
       document.getElementById('resultContainer').innerHTML = '<div class="loading">⏳ Đang nạp dữ liệu từ Google Sheets...</div>';
       google.script.run
         .withSuccessHandler(function(res) {
-          ALL_ROWS = (res.rows || []).map(r => {
-            r._searchBlob = normNoAccent([
-              r.order, r.contract, r.contractNo, r.account, r.facility,
-              r.mst, r.phone, r.woId, r.ftelId, r.sale, r.agent, r.paymentNo, r.address
+          if (!res || !res.rows) {
+            document.getElementById('resultContainer').innerHTML = '<div class="loading" style="color:#b91c1c;">❌ Không nhận được dữ liệu từ máy chủ.</div>';
+            return;
+          }
+          ALL_ROWS = res.rows.map(a => {
+            const obj = {
+              _row: a[0],
+              order: a[1],
+              contract: a[2],
+              contractNo: a[3],
+              account: a[4],
+              facility: a[5],
+              province: a[6],
+              team: a[7],
+              leader: a[8],
+              sale: a[9],
+              orderStatus: a[10],
+              installStatus: a[11],
+              installDate: a[12],
+              paymentStatus: a[13],
+              contractValue: a[14],
+              mst: a[15],
+              phone: a[16],
+              woId: a[17],
+              ftelId: a[18],
+              warnSign: a[19],
+              warnPay: a[20]
+            };
+            obj._searchBlob = normNoAccent([
+              obj.order, obj.contract, obj.contractNo, obj.account, obj.facility,
+              obj.mst, obj.phone, obj.woId, obj.ftelId, obj.sale
             ].join(' | '));
-            r._installIso = parseVnDateToIso(r.installDate);
-            r._money = parseMoney(r.contractValue);
-            return r;
+            obj._installIso = parseVnDateToIso(obj.installDate);
+            obj._money = parseMoney(obj.contractValue);
+            return obj;
           });
-          document.getElementById('metaInfo').textContent = `Tổng ${res.total.toLocaleString('vi-VN')} hồ sơ • Đồng bộ lúc ${res.updatedAt}`;
+          IS_READY = true;
+          const sec = ((performance.now() - t0) / 1000).toFixed(1);
+          document.getElementById('metaInfo').textContent = `Tổng ${res.total.toLocaleString('vi-VN')} hồ sơ • Nạp trong ${sec}s • ${res.updatedAt}`;
           populateAllSelects();
           applyFilters();
         })
@@ -418,6 +418,7 @@
     }
 
     function onTierChange(tier) {
+      if (!IS_READY) return;
       const p = document.getElementById('fProvince').value;
       const t = document.getElementById('fTeam').value;
       const l = document.getElementById('fLeader').value;
@@ -437,14 +438,14 @@
       ACTIVE_PRESET = preset;
       document.querySelectorAll('.preset-chip').forEach(el => el.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      applyFilters();
+      if (IS_READY) applyFilters();
     }
 
     function setView(mode) {
       VIEW_MODE = mode;
       document.getElementById('btnTable').classList.toggle('active', mode === 'table');
       document.getElementById('btnCards').classList.toggle('active', mode === 'cards');
-      renderResults();
+      if (IS_READY) renderResults();
     }
 
     function resetFilters() {
@@ -456,11 +457,13 @@
       });
       ACTIVE_PRESET = 'ALL';
       document.querySelectorAll('.preset-chip').forEach(el => el.classList.toggle('active', el.dataset.preset === 'ALL'));
+      if (!IS_READY) return;
       populateAllSelects();
       applyFilters();
     }
 
     function applyFilters() {
+      if (!IS_READY) return;
       DISPLAY_LIMIT = 200;
       const kw = normNoAccent(document.getElementById('kwInput').value);
       const kwTerms = kw ? kw.split(/\s+/).filter(Boolean) : [];
@@ -502,6 +505,7 @@
     }
 
     function sortBy(col) {
+      if (!IS_READY) return;
       if (SORT_COL === col) SORT_ASC = !SORT_ASC;
       else { SORT_COL = col; SORT_ASC = true; }
       sortRowsInPlace();
@@ -510,7 +514,7 @@
 
     function sortRowsInPlace() {
       FILTERED_ROWS.sort((a, b) => {
-        let va = a[SORT_COL], vb = b[SORT_COL];
+        const va = a[SORT_COL], vb = b[SORT_COL];
         if (SORT_COL === '_money' || SORT_COL === '_row') {
           return SORT_ASC ? (va - vb) : (vb - va);
         }
@@ -571,7 +575,7 @@
             <div class="dc-title">${escapeHtml(r.facility || r.account)}</div>
             <div class="dc-sub">KH: ${escapeHtml(r.account || '-')}</div>
             <div class="dc-sub">📍 ${escapeHtml(r.province || '-')} ${r.team ? '• ' + escapeHtml(r.team) : ''}</div>
-            <div class="dc-sub">👤 ${escapeHtml(r.sale || r.agent || '-')}</div>
+            <div class="dc-sub">👤 ${escapeHtml(r.sale || '-')}</div>
             <div class="dc-badges">
               ${statusBadge(r.orderStatus)}
               ${statusBadge(r.installStatus)}
@@ -629,25 +633,21 @@
       const r = FILTERED_ROWS[idx];
       if (!r) return;
       document.getElementById('detailTitle').textContent = `Hồ sơ ${r.order || ''} — ${r.facility || r.account || ''} (Dòng ${r._row})`;
-      const fields = [
-        ['Stage CRM', r.stage], ['Ngày tạo đơn', r.createdDate], ['Mã Order', r.order],
-        ['Mã Hợp đồng', r.contract], ['Số Hợp đồng', r.contractNo], ['Loại HĐ', r.contractType],
-        ['Giá trị HĐ', r._money.toLocaleString('vi-VN') + ' đ'], ['Khách hàng', r.account], ['Cơ sở', r.facility],
-        ['Mã cơ sở', r.facilityCode], ['MST', r.mst], ['SĐT', r.phone],
-        ['Địa chỉ', r.address], ['Tỉnh/TP', r.province], ['Đội khu vực', r.team],
-        ['Leader', r.leader], ['Sale', r.sale], ['Đại lý', r.agent],
-        ['Tình trạng đơn', r.orderStatus], ['Tình trạng lắp đặt', r.installStatus], ['Ngày lắp đặt', r.installDate],
-        ['Đơn vị lắp đặt', r.installUnit], ['WorkOrder ID', r.woId], ['Ticket FTEL', r.ftelId],
-        ['Tình trạng thanh toán', r.paymentStatus], ['Mã thanh toán', r.paymentNo], ['Ngày thanh toán', r.paymentDate],
-        ['Số hóa đơn', r.invoiceNo], ['Link hóa đơn', r.invoiceUrl ? `<a href="${escapeHtml(r.invoiceUrl)}" target="_blank">Mở hóa đơn</a>` : ''],
-        ['Link QR', r.qrUrl ? `<a href="${escapeHtml(r.qrUrl)}" target="_blank">Mở QR</a>` : ''],
-        ['Cảnh báo HĐ', r.warnContract], ['Cảnh báo ký', r.warnSign], ['Cảnh báo thanh toán', r.warnPay],
-        ['Nguyên nhân', r.reason], ['Chi tiết nguyên nhân', r.reasonDetail], ['Ftel phản hồi', r.ftelFeedback]
-      ];
-      document.getElementById('detailBody').innerHTML = fields.map(([k, v]) => `
-        <div class="detail-item"><div class="k">${escapeHtml(k)}</div><div class="v">${v || '-'}</div></div>
-      `).join('');
+      document.getElementById('detailBody').innerHTML = '<div class="loading">⏳ Đang tải đủ 51 cột chi tiết...</div>';
       document.getElementById('detailOverlay').style.display = 'flex';
+      google.script.run
+        .withSuccessHandler(function(pairs) {
+          document.getElementById('detailBody').innerHTML = (pairs || []).map(([k, v]) => {
+            const valHtml = /^https?:\/\//i.test(v)
+              ? `<a href="${escapeHtml(v)}" target="_blank">Mở liên kết ↗</a>`
+              : escapeHtml(v || '-');
+            return `<div class="detail-item"><div class="k">${escapeHtml(k)}</div><div class="v">${valHtml}</div></div>`;
+          }).join('');
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById('detailBody').innerHTML = `<div class="loading" style="color:#b91c1c;">❌ ${escapeHtml(err.message)}</div>`;
+        })
+        .getRowDetail(r._row);
     }
 
     function closeDetail() {
@@ -656,7 +656,7 @@
 
     function exportFilteredCsv() {
       if (!FILTERED_ROWS.length) return alert('Không có dữ liệu để xuất.');
-      const cols = ['_row', 'order', 'contract', 'contractNo', 'account', 'facility', 'province', 'team', 'leader', 'sale', 'orderStatus', 'installStatus', 'installDate', 'paymentStatus', 'paymentDate', 'contractValue', 'mst', 'phone', 'woId', 'ftelId'];
+      const cols = ['_row', 'order', 'contract', 'contractNo', 'account', 'facility', 'province', 'team', 'leader', 'sale', 'orderStatus', 'installStatus', 'installDate', 'paymentStatus', 'contractValue', 'mst', 'phone', 'woId', 'ftelId'];
       const esc = v => '"' + String(v || '').replace(/"/g, '""') + '"';
       const lines = [cols.join(',')].concat(FILTERED_ROWS.map(r => cols.map(c => esc(r[c])).join(',')));
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
