@@ -42,8 +42,8 @@ def diff_single_source(df_old: pd.DataFrame, df_new: pd.DataFrame, source_name: 
 
     summary = {
         "Nguon_Du_Lieu": source_name,
-        "Ngay_Cu_25_12": len(df_old),
-        "Ngay_Moi_30_12": len(df_new),
+        "So_Dong_Cu": len(df_old),
+        "So_Dong_Moi": len(df_new),
         "Chenh_Lech": len(df_new) - len(df_old),
         "Ban_Ghi_Moi_Them": len(added),
         "Ban_Ghi_Bi_Mat": len(removed),

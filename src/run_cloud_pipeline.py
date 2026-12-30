@@ -7,7 +7,7 @@ import re
 import sys
 import time
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import gspread
@@ -15,11 +15,12 @@ import pandas as pd
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload, MediaIoBaseDownload
+from gspread.utils import rowcol_to_a1
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
-from src.daily_diff import diff_master_tables  # noqa: E402
+from src.daily_diff import diff_master_tables, diff_single_source  # noqa: E402
 from src.history_manager import upsert_master_with_history, upsert_tickets_with_history  # noqa: E402
 from src.input_loader import AdminInputError, SOURCE_SPECS, load_and_merge_source_files  # noqa: E402
 from src.kpi_calculator import compute_kpi_columns, load_reference_tables  # noqa: E402
@@ -132,6 +133,32 @@ def upload_or_update(drive_srv, folder_id: str, filename: str, local_path: Path,
     drive_srv.files().create(body={"name": filename, "parents": [folder_id]}, media_body=media, fields="id").execute()
 
 
+def ensure_drive_folder(drive_srv, parent_id: str, name: str) -> str:
+    """Tìm hoặc tạo thư mục con trên Google Drive."""
+    for f in list_folder_files(drive_srv, parent_id):
+        if f["name"] == name and f.get("mimeType") == "application/vnd.google-apps.folder":
+            return f["id"]
+    created = drive_srv.files().create(
+        body={"name": name, "mimeType": "application/vnd.google-apps.folder", "parents": [parent_id]},
+        fields="id",
+    ).execute()
+    return created["id"]
+
+
+def write_worksheet_rows(sh, tab_name: str, rows: list[list], clear_cols: int | None = None) -> None:
+    """Ghi dữ liệu vào tab Google Sheets theo lô, chỉ xóa đúng phạm vi cột cần ghi."""
+    try:
+        ws = sh.worksheet(tab_name)
+    except gspread.WorksheetNotFound:
+        ws = sh.add_worksheet(title=tab_name, rows=max(len(rows) + 50, 100), cols=max(len(rows[0]) if rows else 26, 26))
+    n_cols = clear_cols or (len(rows[0]) if rows else ws.col_count)
+    ws.resize(rows=max(len(rows) + 50, 2), cols=max(ws.col_count, n_cols))
+    last_col = rowcol_to_a1(1, n_cols).rstrip("1")
+    ws.batch_clear([f"A1:{last_col}{ws.row_count}"])
+    for start in range(0, len(rows), 5000):
+        ws.update(values=rows[start : start + 5000], range_name=f"A{start + 1}", value_input_option="USER_ENTERED")
+
+
 def main() -> None:
     t0 = time.perf_counter()
     gc, drive_srv = get_google_clients()
@@ -167,12 +194,21 @@ def main() -> None:
 
     ds_items = list_folder_files(drive_srv, DATASTORE_FOLDER_ID)
     prev_dir = Path("/tmp/cloud_prev")
-    prev_counts, df_prev_m = None, None
+    prev_counts, df_prev_m, prev_raw_dfs = None, None, {}
+    raw_snap_folder_id = None
     for f in ds_items:
         if f["name"] == "manifest.json":
             prev_counts = json.loads(download_drive_file(drive_srv, f, prev_dir).read_text(encoding="utf-8")).get("raw_counts")
         elif f["name"] == "crm_master.csv.gz":
             df_prev_m = pd.read_csv(download_drive_file(drive_srv, f, prev_dir), dtype=str, keep_default_na=False, compression="gzip")
+        elif f["name"] == "raw_snapshot" and f.get("mimeType") == "application/vnd.google-apps.folder":
+            raw_snap_folder_id = f["id"]
+
+    if raw_snap_folder_id:
+        for rf in list_folder_files(drive_srv, raw_snap_folder_id):
+            if rf["name"].endswith(".csv.gz"):
+                skey = rf["name"][:-7]
+                prev_raw_dfs[skey] = pd.read_csv(download_drive_file(drive_srv, rf, prev_dir / "raw"), dtype=str, keep_default_na=False, compression="gzip")
 
     if UPDATE_MODE == "UPSERT_WITH_HISTORY" and df_prev_m is not None:
         df_master, _ = upsert_master_with_history(df_prev_m, df_master)
@@ -198,8 +234,30 @@ def main() -> None:
     build_orphan_audit(df_base, df_ct, df_tk, df_tt).to_csv(o_fp, index=False, encoding="utf-8-sig")
     man_fp.write_text(json.dumps({"generated_at_utc": datetime.now(timezone.utc).isoformat(), "raw_counts": raw_counts, "master_rows": len(df_master), "merge_stats": stats}, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    for fp, mt in [(m_fp, "application/gzip"), (t_fp, "application/gzip"), (o_fp, "text/csv"), (man_fp, "application/json")]:
+    upload_items = [(m_fp, "application/gzip"), (t_fp, "application/gzip"), (o_fp, "text/csv"), (man_fp, "application/json")]
+    for fp, mt in upload_items:
         upload_or_update(drive_srv, DATASTORE_FOLDER_ID, fp.name, fp, mt)
+
+    # Lưu snapshot lịch sử theo ngày (giờ VN) vào 03_DataStore/History/YYYY-MM-DD & raw_snapshot
+    vn_date = (datetime.now(timezone.utc) + timedelta(hours=7)).strftime("%Y-%m-%d")
+    history_root_id = ensure_drive_folder(drive_srv, DATASTORE_FOLDER_ID, "History")
+    history_day_id = ensure_drive_folder(drive_srv, history_root_id, vn_date)
+    for fp, mt in upload_items:
+        upload_or_update(drive_srv, history_day_id, fp.name, fp, mt)
+
+    raw_snap_id = raw_snap_folder_id or ensure_drive_folder(drive_srv, DATASTORE_FOLDER_ID, "raw_snapshot")
+    hist_raw_id = ensure_drive_folder(drive_srv, history_day_id, "raw_snapshot")
+    raw_sources = {
+        "order_facilities": df_base, "new_contracts": df_ct,
+        "all_tickets": df_tk, "bao_cao_don_hang": df_bc, "all_payment_status": df_tt,
+    }
+    raw_snap_dir = out_dir / "raw_snapshot"
+    raw_snap_dir.mkdir(parents=True, exist_ok=True)
+    for skey, sdf in raw_sources.items():
+        rfp = raw_snap_dir / f"{skey}.csv.gz"
+        sdf.to_csv(rfp, index=False, encoding="utf-8-sig", compression="gzip")
+        upload_or_update(drive_srv, raw_snap_id, rfp.name, rfp, "application/gzip")
+        upload_or_update(drive_srv, hist_raw_id, rfp.name, rfp, "application/gzip")
 
     # Lọc theo CauHinh_PhamVi & đẩy 1 file đích duy nhất
     sh_scope = gc.open_by_key(SCOPE_CONFIG_SHEET_ID)
@@ -227,19 +285,43 @@ def main() -> None:
     df_out = select_columns_by_name(df_filtered, DLN_MTR_51_COLS, rename_map={"[Bc] MST": "MST", "BZ": "Tên leader", "[Tt] Payment Date": "Ngày thanh toán"})
     df_out = df_out.fillna("").astype(str).replace(["nan", "NaN", "NaT", "nat"], "")
 
-    ws = gc.open_by_key(DEST_SHEET_ID).worksheet("DỮ LIỆU NGUỒN")
+    sh_dest = gc.open_by_key(DEST_SHEET_ID)
     rows = [df_out.columns.tolist()] + df_out.values.tolist()
-    ws.resize(rows=len(rows) + 50, cols=max(58, df_out.shape[1]))
-    ws.batch_clear([f"A1:DD{ws.row_count}"])
-    for start in range(0, len(rows), 5000):
-        ws.update(values=rows[start : start + 5000], range_name=f"A{start+1}", value_input_option="USER_ENTERED")
+    write_worksheet_rows(sh_dest, "DỮ LIỆU NGUỒN", rows, clear_cols=df_out.shape[1])
 
-    if df_prev_m is not None and DIFF_SHEET_ID:
-        m_sum, df_m_diff = diff_master_tables(df_prev_m, df_master)
+    if DIFF_SHEET_ID and (df_prev_m is not None or prev_raw_dfs):
         sh_diff = gc.open_by_key(DIFF_SHEET_ID)
-        ws_sum = sh_diff.worksheet("Thong_Ke_Tong_Quan")
-        ws_sum.clear()
-        ws_sum.update(values=[list(m_sum.keys()), [str(v) for v in m_sum.values()]], range_name="A1", value_input_option="USER_ENTERED")
+        sum_rows = []
+        if prev_raw_dfs:
+            key_map = {
+                "order_facilities": ["Order", "Facility: Facility Code"],
+                "new_contracts": ["Contract: Contract Name"],
+                "all_tickets": ["WorkOrder Portal ID"],
+                "bao_cao_don_hang": ["Order Name", "Facility: Facility Name"],
+                "all_payment_status": ["Payment: Payment Number"],
+            }
+            file_summaries, file_diffs = [], []
+            for skey, keys in key_map.items():
+                if skey in prev_raw_dfs:
+                    s, d = diff_single_source(prev_raw_dfs[skey], raw_sources[skey], skey, keys)
+                    file_summaries.append(s)
+                    if not d.empty:
+                        file_diffs.append(d)
+            if file_summaries:
+                df_fsum = pd.DataFrame(file_summaries)
+                sum_rows.extend([[f"THỐNG KÊ TỪNG FILE ĐẦU VÀO ({vn_date})"]] + [df_fsum.columns.tolist()] + df_fsum.astype(str).values.tolist() + [[""]])
+            df_fdiff = pd.concat(file_diffs, ignore_index=True) if file_diffs else pd.DataFrame()
+            if not df_fdiff.empty:
+                write_worksheet_rows(sh_diff, "Chi_Tiet_Tung_File_Nguon", [df_fdiff.columns.tolist()] + df_fdiff.astype(str).values.tolist())
+
+        if df_prev_m is not None:
+            m_sum, df_m_diff = diff_master_tables(df_prev_m, df_master)
+            sum_rows.extend([[f"THỐNG KÊ BIẾN ĐỘNG BẢNG ĐÃ GHÉP (MASTER - {vn_date})"], list(m_sum.keys()), [str(v) for v in m_sum.values()]])
+            if not df_m_diff.empty:
+                write_worksheet_rows(sh_diff, "Chi_Tiet_Bien_Dong_Master", [df_m_diff.columns.tolist()] + df_m_diff.astype(str).values.tolist())
+
+        if sum_rows:
+            write_worksheet_rows(sh_diff, "Thong_Ke_Tong_Quan", sum_rows, clear_cols=10)
 
     print(f">>> CLOUD PIPELINE HOÀN TẤT TRONG {time.perf_counter() - t0:.1f}s ({len(df_filtered):,} dòng MTR) <<<")
 
