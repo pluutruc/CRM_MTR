@@ -14,6 +14,7 @@ import gspread
 import pandas as pd
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload, MediaIoBaseDownload
 from gspread.utils import rowcol_to_a1
 
@@ -124,13 +125,20 @@ def load_source(gc, drive_srv, items: list[dict], source_key: str) -> pd.DataFra
     return combined
 
 
-def upload_or_update(drive_srv, folder_id: str, filename: str, local_path: Path, mimetype: str) -> None:
+def upload_or_update(drive_srv, folder_id: str, filename: str, local_path: Path, mimetype: str) -> bool:
     media = MediaFileUpload(str(local_path), mimetype=mimetype, resumable=True)
     for f in list_folder_files(drive_srv, folder_id):
         if f["name"] == filename:
             drive_srv.files().update(fileId=f["id"], media_body=media).execute()
-            return
-    drive_srv.files().create(body={"name": filename, "parents": [folder_id]}, media_body=media, fields="id").execute()
+            return True
+    try:
+        drive_srv.files().create(body={"name": filename, "parents": [folder_id]}, media_body=media, fields="id").execute()
+        return True
+    except HttpError as e:
+        if "storageQuotaExceeded" in str(e):
+            print(f"[INFO] Bỏ qua tạo file mới '{filename}' trên My Drive (Service Account không có quota tạo file mới; dùng bản cập nhật & GitHub Artifact).")
+            return False
+        raise
 
 
 def ensure_drive_folder(drive_srv, parent_id: str, name: str) -> str:
@@ -208,7 +216,12 @@ def main() -> None:
         for rf in list_folder_files(drive_srv, raw_snap_folder_id):
             if rf["name"].endswith(".csv.gz"):
                 skey = rf["name"][:-7]
-                prev_raw_dfs[skey] = pd.read_csv(download_drive_file(drive_srv, rf, prev_dir / "raw"), dtype=str, keep_default_na=False, compression="gzip")
+                p_raw = download_drive_file(drive_srv, rf, prev_dir / "raw")
+                if p_raw.stat().st_size > 20:
+                    try:
+                        prev_raw_dfs[skey] = pd.read_csv(p_raw, dtype=str, keep_default_na=False, compression="gzip")
+                    except Exception:
+                        pass
 
     if UPDATE_MODE == "UPSERT_WITH_HISTORY" and df_prev_m is not None:
         df_master, _ = upsert_master_with_history(df_prev_m, df_master)
@@ -238,15 +251,18 @@ def main() -> None:
     for fp, mt in upload_items:
         upload_or_update(drive_srv, DATASTORE_FOLDER_ID, fp.name, fp, mt)
 
-    # Lưu snapshot lịch sử theo ngày (giờ VN) vào 03_DataStore/History/YYYY-MM-DD & raw_snapshot
+    # Lưu snapshot lịch sử theo ngày (giờ VN) vào 03_DataStore/History/YYYY-MM-DD (nếu Drive cho phép) & raw_snapshot
     vn_date = (datetime.now(timezone.utc) + timedelta(hours=7)).strftime("%Y-%m-%d")
     history_root_id = ensure_drive_folder(drive_srv, DATASTORE_FOLDER_ID, "History")
     history_day_id = ensure_drive_folder(drive_srv, history_root_id, vn_date)
+    hist_ok = True
     for fp, mt in upload_items:
-        upload_or_update(drive_srv, history_day_id, fp.name, fp, mt)
+        if not upload_or_update(drive_srv, history_day_id, fp.name, fp, mt):
+            hist_ok = False
+            break
 
     raw_snap_id = raw_snap_folder_id or ensure_drive_folder(drive_srv, DATASTORE_FOLDER_ID, "raw_snapshot")
-    hist_raw_id = ensure_drive_folder(drive_srv, history_day_id, "raw_snapshot")
+    hist_raw_id = ensure_drive_folder(drive_srv, history_day_id, "raw_snapshot") if hist_ok else None
     raw_sources = {
         "order_facilities": df_base, "new_contracts": df_ct,
         "all_tickets": df_tk, "bao_cao_don_hang": df_bc, "all_payment_status": df_tt,
@@ -257,7 +273,8 @@ def main() -> None:
         rfp = raw_snap_dir / f"{skey}.csv.gz"
         sdf.to_csv(rfp, index=False, encoding="utf-8-sig", compression="gzip")
         upload_or_update(drive_srv, raw_snap_id, rfp.name, rfp, "application/gzip")
-        upload_or_update(drive_srv, hist_raw_id, rfp.name, rfp, "application/gzip")
+        if hist_raw_id:
+            upload_or_update(drive_srv, hist_raw_id, rfp.name, rfp, "application/gzip")
 
     # Lọc theo CauHinh_PhamVi & đẩy 1 file đích duy nhất
     sh_scope = gc.open_by_key(SCOPE_CONFIG_SHEET_ID)

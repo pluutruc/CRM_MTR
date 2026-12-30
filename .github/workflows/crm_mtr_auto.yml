@@ -28,3 +28,11 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: |
           python -u src/run_cloud_pipeline.py
+
+      - name: Backup History Snapshot Artifact (90 days)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crm-mtr-history-${{ github.run_number }}
+          path: /tmp/cloud_out/
+          retention-days: 90
