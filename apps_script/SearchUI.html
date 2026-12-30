@@ -5,308 +5,326 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --primary: #1a73e8;
-      --primary-hover: #1557b0;
-      --border: #dfe3e8;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --success-bg: #dcfce7;
-      --success-tx: #166534;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --ok-bg: #dcfce7;
+      --ok-tx: #166534;
       --warn-bg: #fef3c7;
       --warn-tx: #92400e;
-      --danger-bg: #fee2e2;
-      --danger-tx: #991b1b;
+      --err-bg: #fee2e2;
+      --err-tx: #991b1b;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 14px;
-      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      padding: 16px;
+      font-family: 'Segoe UI', Roboto, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       font-size: 13px;
     }
-    .header-bar {
+    .container { max-width: 1440px; margin: 0 auto; }
+
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .header-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: #0f172a;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff; font-weight: 800; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
     }
-    .header-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .brand-title { font-size: 17px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     .btn {
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 6px 12px;
-      border-radius: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 12px;
       font-weight: 600;
       transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 5px;
     }
-    .btn:hover { background: #f1f5f9; }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-hover); }
+    .btn-active { background: var(--primary-soft); color: var(--primary); border-color: #93c5fd; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
+    .search-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .search-input {
-      flex: 1;
-      min-width: 260px;
-      padding: 9px 12px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 13px;
-      outline: none;
+      flex: 1; min-width: 240px; padding: 10px 14px;
+      border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none;
     }
-    .search-input:focus { border-color: var(--primary); }
+    .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+    .preset-bar {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center;
+    }
+    .preset-chip {
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: #f8fafc; color: #334155; cursor: pointer;
+    }
+    .preset-chip:hover { background: #e2e8f0; }
+    .preset-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .filters-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 8px;
     }
     .filter-box label {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 3px;
+      display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px;
     }
-    .filter-box select {
-      width: 100%;
-      padding: 6px 8px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: #fff;
-      font-size: 12px;
-      color: var(--text);
+    .filter-box select, .filter-box input {
+      width: 100%; padding: 6px 8px; border: 1px solid var(--border);
+      border-radius: 6px; background: #fff; font-size: 12px; color: var(--text);
     }
 
-    .stats-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 12px;
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
     }
-    .stat-pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+    .view-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fff; }
+    .view-switch button {
+      border: none; background: transparent; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--muted);
     }
-    .pill {
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
+    .view-switch button.active { background: var(--primary); color: #fff; }
 
     .table-wrap {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: auto;
-      max-height: 430px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; overflow: auto; max-height: 520px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
     thead th {
-      position: sticky;
-      top: 0;
-      background: #f8fafc;
-      border-bottom: 2px solid var(--border);
-      text-align: left;
-      padding: 8px 10px;
-      font-weight: 700;
-      color: #334155;
-      white-space: nowrap;
-      z-index: 1;
+      position: sticky; top: 0; background: #f8fafc; border-bottom: 2px solid var(--border);
+      text-align: left; padding: 9px 10px; font-weight: 700; color: #334155;
+      white-space: nowrap; z-index: 1; cursor: pointer; user-select: none;
     }
+    thead th:hover { background: #e2e8f0; }
     tbody td {
-      padding: 7px 10px;
-      border-bottom: 1px solid #f1f5f9;
-      vertical-align: top;
-      max-width: 240px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      padding: 8px 10px; border-bottom: 1px solid #f1f5f9;
+      max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     tbody tr { cursor: pointer; }
-    tbody tr:hover { background: #eff6ff; }
+    tbody tr:hover { background: var(--primary-soft); }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+    .data-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .data-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.08); border-color: #93c5fd; }
+    .dc-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .dc-order { font-weight: 800; color: var(--primary); font-size: 13px; }
+    .dc-title { font-weight: 700; font-size: 13.5px; color: var(--text); line-height: 1.3; }
+    .dc-sub { font-size: 12px; color: var(--muted); }
+    .dc-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+    .dc-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid #f1f5f9; padding-top: 8px; margin-top: 4px; font-size: 12px;
+    }
 
     .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
     }
-    .badge-ok { background: var(--success-bg); color: var(--success-tx); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-tx); }
     .badge-warn { background: var(--warn-bg); color: var(--warn-tx); }
-    .badge-err { background: var(--danger-bg); color: var(--danger-tx); }
+    .badge-err { background: var(--err-bg); color: var(--err-tx); }
 
-    .loading {
-      text-align: center;
-      padding: 40px 16px;
-      color: var(--muted);
-      font-size: 14px;
-    }
+    .loading { text-align: center; padding: 48px 16px; color: var(--muted); font-size: 14px; }
 
     .detail-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      z-index: 100; align-items: center; justify-content: center; padding: 16px;
     }
     .detail-card {
-      background: #fff;
-      border-radius: 12px;
-      max-width: 820px;
-      width: 100%;
-      max-height: 85vh;
-      overflow: auto;
-      padding: 16px 20px;
-      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+      background: #fff; border-radius: 12px; max-width: 880px; width: 100%;
+      max-height: 88vh; overflow: auto; padding: 18px 20px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25);
     }
     .detail-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; gap: 10px;
     }
     .detail-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 10px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;
     }
     .detail-item {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 8px 10px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
     }
     .detail-item .k { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .detail-item .v { font-size: 12.5px; color: #0f172a; margin-top: 2px; word-break: break-word; }
+    .detail-item .v { font-size: 12.5px; color: var(--text); margin-top: 2px; word-break: break-word; }
   </style>
 </head>
 <body>
-  <div class="header-bar">
-    <div class="header-title">🔍 Tra cứu Đa Tầng — DỮ LIỆU NGUỒN (KV Miền Trung)</div>
-    <div class="header-meta">
-      <span id="metaInfo">Đang tải dữ liệu...</span>
-      <button class="btn" onclick="loadData()">🔄 Làm mới dữ liệu</button>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div class="search-row">
-      <input
-        id="kwInput"
-        class="search-input"
-        type="text"
-        placeholder="Tầng 2 — Tìm nhanh không dấu: Mã đơn (ORD), Hợp đồng (CON), Số HĐ, MST, SĐT, Mã Ticket, Tên KH / Cơ sở..."
-        oninput="applyFilters()"
-      />
-      <button class="btn" onclick="resetFilters()">✖ Xóa bộ lọc</button>
-      <button class="btn btn-primary" onclick="exportFilteredCsv()">⬇ Xuất CSV kết quả</button>
-    </div>
-
-    <div class="filters-grid">
-      <div class="filter-box">
-        <label>1. Tỉnh / Thành phố</label>
-        <select id="fProvince" onchange="onTierChange('province')"><option value="">-- Tất cả --</option></select>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-logo">CRM</div>
+        <div>
+          <div class="brand-title">Cổng Tra Cứu CRM — Khu Vực Miền Trung</div>
+          <div class="brand-sub" id="metaInfo">Đang kết nối dữ liệu...</div>
+        </div>
       </div>
-      <div class="filter-box">
-        <label>2. Đội khu vực</label>
-        <select id="fTeam" onchange="onTierChange('team')"><option value="">-- Tất cả --</option></select>
-      </div>
-      <div class="filter-box">
-        <label>3. Leader</label>
-        <select id="fLeader" onchange="onTierChange('leader')"><option value="">-- Tất cả --</option></select>
-      </div>
-      <div class="filter-box">
-        <label>4. Nhân viên Sale</label>
-        <select id="fSale" onchange="applyFilters()"><option value="">-- Tất cả --</option></select>
-      </div>
-      <div class="filter-box">
-        <label>5. Tình trạng đơn hàng</label>
-        <select id="fOrderStatus" onchange="applyFilters()"><option value="">-- Tất cả --</option></select>
-      </div>
-      <div class="filter-box">
-        <label>6. Tình trạng lắp đặt</label>
-        <select id="fInstallStatus" onchange="applyFilters()"><option value="">-- Tất cả --</option></select>
-      </div>
-      <div class="filter-box">
-        <label>7. Tình trạng thanh toán</label>
-        <select id="fPaymentStatus" onchange="applyFilters()"><option value="">-- Tất cả --</option></select>
-      </div>
-      <div class="filter-box">
-        <label>8. Thiết bị</label>
-        <select id="fDevice" onchange="applyFilters()"><option value="">-- Tất cả --</option></select>
+      <div class="topbar-actions">
+        <button class="btn" onclick="loadData()">🔄 Làm mới dữ liệu</button>
+        <button class="btn btn-primary" onclick="exportFilteredCsv()">⬇ Xuất CSV</button>
       </div>
     </div>
-  </div>
 
-  <div class="stats-bar">
-    <div class="stat-pills">
-      <span class="pill" id="countPill">Kết quả: 0 dòng</span>
-      <span class="pill" id="installedPill">Đã lắp đặt: 0</span>
-      <span class="pill" id="paidPill">Đã thanh toán: 0</span>
-      <span class="pill" id="valuePill">Tổng giá trị HĐ: 0 đ</span>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Tổng hồ sơ khớp lọc</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-sub" id="kpiTotalSub">Trên tổng 0 dòng</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Đã lắp đặt</div>
+        <div class="kpi-value" id="kpiInstalled" style="color:#16a34a;">0</div>
+        <div class="kpi-sub" id="kpiInstalledPct">0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Đã thanh toán</div>
+        <div class="kpi-value" id="kpiPaid" style="color:#2563eb;">0</div>
+        <div class="kpi-sub" id="kpiPaidPct">0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cảnh báo quá hạn</div>
+        <div class="kpi-value" id="kpiWarn" style="color:#dc2626;">0</div>
+        <div class="kpi-sub">Ký HĐ / Thanh toán</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tổng giá trị HĐ</div>
+        <div class="kpi-value" id="kpiValue" style="font-size:17px;">0 đ</div>
+        <div class="kpi-sub">Theo bộ lọc hiện tại</div>
+      </div>
     </div>
-    <div style="color: var(--muted);">Bấm vào từng dòng để xem chi tiết 51 trường • Hiển thị tối đa <span id="limitLabel">200</span> dòng/trang</div>
-  </div>
 
-  <div class="table-wrap" id="tableWrap">
-    <div class="loading">⏳ Đang nạp dữ liệu từ Google Sheets (lần đầu mất khoảng 3–6 giây)...</div>
-  </div>
+    <div class="panel">
+      <div class="search-row">
+        <input
+          id="kwInput"
+          class="search-input"
+          type="text"
+          placeholder="Tìm kiếm nhanh không dấu: Mã đơn (ORD), Hợp đồng (CON), Số HĐ, MST, SĐT, Ticket FTEL, Tên KH / Cơ sở, Địa chỉ..."
+          oninput="applyFilters()"
+        />
+        <button class="btn" onclick="resetFilters()">✖ Xóa bộ lọc</button>
+      </div>
 
-  <div style="margin-top: 8px; text-align: center;">
-    <button class="btn" id="loadMoreBtn" style="display: none;" onclick="showMore()">➕ Xem thêm 200 dòng</button>
+      <div class="preset-bar">
+        <span style="font-size:11.5px; color:var(--muted); font-weight:600;">Lọc nhanh:</span>
+        <button class="preset-chip active" data-preset="ALL" onclick="setPreset('ALL', this)">Tất cả</button>
+        <button class="preset-chip" data-preset="NOT_INSTALLED" onclick="setPreset('NOT_INSTALLED', this)">Chưa lắp đặt</button>
+        <button class="preset-chip" data-preset="INSTALLED_UNPAID" onclick="setPreset('INSTALLED_UNPAID', this)">Đã lắp - Chưa TT</button>
+        <button class="preset-chip" data-preset="OVERDUE_PAY" onclick="setPreset('OVERDUE_PAY', this)">Quá hạn thanh toán</button>
+        <button class="preset-chip" data-preset="OVERDUE_SIGN" onclick="setPreset('OVERDUE_SIGN', this)">Quá hạn ký HĐ</button>
+      </div>
+
+      <div class="filters-grid">
+        <div class="filter-box">
+          <label>1. Tỉnh / Thành phố</label>
+          <select id="fProvince" onchange="onTierChange('province')"><option value="">-- Tất cả --</option></select>
+        </div>
+        <div class="filter-box">
+          <label>2. Đội khu vực</label>
+          <select id="fTeam" onchange="onTierChange('team')"><option value="">-- Tất cả --</option></select>
+        </div>
+        <div class="filter-box">
+          <label>3. Leader</label>
+          <select id="fLeader" onchange="onTierChange('leader')"><option value="">-- Tất cả --</option></select>
+        </div>
+        <div class="filter-box">
+          <label>4. Nhân viên Sale</label>
+          <select id="fSale" onchange="applyFilters()"><option value="">-- Tất cả --</option></select>
+        </div>
+        <div class="filter-box">
+          <label>5. Tình trạng đơn</label>
+          <select id="fOrderStatus" onchange="applyFilters()"><option value="">-- Tất cả --</option></select>
+        </div>
+        <div class="filter-box">
+          <label>6. Tình trạng lắp đặt</label>
+          <select id="fInstallStatus" onchange="applyFilters()"><option value="">-- Tất cả --</option></select>
+        </div>
+        <div class="filter-box">
+          <label>7. Tình trạng thanh toán</label>
+          <select id="fPaymentStatus" onchange="applyFilters()"><option value="">-- Tất cả --</option></select>
+        </div>
+        <div class="filter-box">
+          <label>8. Ngày lắp từ</label>
+          <input type="date" id="fDateFrom" onchange="applyFilters()" />
+        </div>
+        <div class="filter-box">
+          <label>9. Ngày lắp đến</label>
+          <input type="date" id="fDateTo" onchange="applyFilters()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="view-switch">
+        <button id="btnTable" class="active" onclick="setView('table')">📋 Dạng Bảng</button>
+        <button id="btnCards" onclick="setView('cards')">🗂 Dạng Thẻ (Cards)</button>
+      </div>
+      <div style="font-size:12px; color:var(--muted);">
+        Bấm tiêu đề cột để sắp xếp • Bấm vào dòng/thẻ để xem đầy đủ chi tiết & Hóa đơn
+      </div>
+    </div>
+
+    <div id="resultContainer">
+      <div class="loading">⏳ Đang nạp dữ liệu từ Google Sheets...</div>
+    </div>
+
+    <div style="margin-top: 12px; text-align: center;">
+      <button class="btn" id="loadMoreBtn" style="display: none;" onclick="showMore()">➕ Xem thêm 200 hồ sơ</button>
+    </div>
   </div>
 
   <div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this) closeDetail()">
@@ -323,6 +341,10 @@
     let ALL_ROWS = [];
     let FILTERED_ROWS = [];
     let DISPLAY_LIMIT = 200;
+    let VIEW_MODE = 'table';
+    let ACTIVE_PRESET = 'ALL';
+    let SORT_COL = '';
+    let SORT_ASC = true;
 
     function normNoAccent(str) {
       return String(str || '')
@@ -347,8 +369,14 @@
       return isNaN(n) ? 0 : n;
     }
 
+    function parseVnDateToIso(str) {
+      const m = String(str || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (!m) return '';
+      return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    }
+
     function loadData() {
-      document.getElementById('tableWrap').innerHTML = '<div class="loading">⏳ Đang nạp dữ liệu từ Google Sheets...</div>';
+      document.getElementById('resultContainer').innerHTML = '<div class="loading">⏳ Đang nạp dữ liệu từ Google Sheets...</div>';
       google.script.run
         .withSuccessHandler(function(res) {
           ALL_ROWS = (res.rows || []).map(r => {
@@ -356,14 +384,16 @@
               r.order, r.contract, r.contractNo, r.account, r.facility,
               r.mst, r.phone, r.woId, r.ftelId, r.sale, r.agent, r.paymentNo, r.address
             ].join(' | '));
+            r._installIso = parseVnDateToIso(r.installDate);
+            r._money = parseMoney(r.contractValue);
             return r;
           });
-          document.getElementById('metaInfo').textContent = `Tổng ${res.total.toLocaleString('vi-VN')} dòng • Cập nhật ${res.updatedAt}`;
+          document.getElementById('metaInfo').textContent = `Tổng ${res.total.toLocaleString('vi-VN')} hồ sơ • Đồng bộ lúc ${res.updatedAt}`;
           populateAllSelects();
           applyFilters();
         })
         .withFailureHandler(function(err) {
-          document.getElementById('tableWrap').innerHTML = `<div class="loading" style="color:#b91c1c;">❌ Lỗi nạp dữ liệu: ${escapeHtml(err.message)}</div>`;
+          document.getElementById('resultContainer').innerHTML = `<div class="loading" style="color:#b91c1c;">❌ Lỗi nạp dữ liệu: ${escapeHtml(err.message)}</div>`;
         })
         .getSearchDataset();
     }
@@ -372,7 +402,7 @@
       const sel = document.getElementById(id);
       const prev = keepValue ? sel.value : '';
       const sorted = Array.from(new Set(values.filter(Boolean))).sort((a, b) => a.localeCompare(b, 'vi'));
-      sel.innerHTML = '<option value="">-- Tất cả (' + sorted.length + ') --</option>' +
+      sel.innerHTML = `<option value="">-- Tất cả (${sorted.length}) --</option>` +
         sorted.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
       if (prev && sorted.includes(prev)) sel.value = prev;
     }
@@ -385,7 +415,6 @@
       fillSelect('fOrderStatus', ALL_ROWS.map(r => r.orderStatus), false);
       fillSelect('fInstallStatus', ALL_ROWS.map(r => r.installStatus), false);
       fillSelect('fPaymentStatus', ALL_ROWS.map(r => r.paymentStatus), false);
-      fillSelect('fDevice', ALL_ROWS.map(r => r.deviceType), false);
     }
 
     function onTierChange(tier) {
@@ -404,11 +433,29 @@
       applyFilters();
     }
 
+    function setPreset(preset, btn) {
+      ACTIVE_PRESET = preset;
+      document.querySelectorAll('.preset-chip').forEach(el => el.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      applyFilters();
+    }
+
+    function setView(mode) {
+      VIEW_MODE = mode;
+      document.getElementById('btnTable').classList.toggle('active', mode === 'table');
+      document.getElementById('btnCards').classList.toggle('active', mode === 'cards');
+      renderResults();
+    }
+
     function resetFilters() {
       document.getElementById('kwInput').value = '';
-      ['fProvince', 'fTeam', 'fLeader', 'fSale', 'fOrderStatus', 'fInstallStatus', 'fPaymentStatus', 'fDevice'].forEach(id => {
+      document.getElementById('fDateFrom').value = '';
+      document.getElementById('fDateTo').value = '';
+      ['fProvince', 'fTeam', 'fLeader', 'fSale', 'fOrderStatus', 'fInstallStatus', 'fPaymentStatus'].forEach(id => {
         document.getElementById(id).value = '';
       });
+      ACTIVE_PRESET = 'ALL';
+      document.querySelectorAll('.preset-chip').forEach(el => el.classList.toggle('active', el.dataset.preset === 'ALL'));
       populateAllSelects();
       applyFilters();
     }
@@ -425,7 +472,8 @@
       const fOrd = document.getElementById('fOrderStatus').value;
       const fInst = document.getElementById('fInstallStatus').value;
       const fPay = document.getElementById('fPaymentStatus').value;
-      const fDev = document.getElementById('fDevice').value;
+      const dFrom = document.getElementById('fDateFrom').value;
+      const dTo = document.getElementById('fDateTo').value;
 
       FILTERED_ROWS = ALL_ROWS.filter(r => {
         if (fProv && r.province !== fProv) return false;
@@ -435,14 +483,41 @@
         if (fOrd && r.orderStatus !== fOrd) return false;
         if (fInst && r.installStatus !== fInst) return false;
         if (fPay && r.paymentStatus !== fPay) return false;
-        if (fDev && r.deviceType !== fDev) return false;
+        if (dFrom && (!r._installIso || r._installIso < dFrom)) return false;
+        if (dTo && (!r._installIso || r._installIso > dTo)) return false;
+
+        if (ACTIVE_PRESET === 'NOT_INSTALLED' && r.installStatus === 'Đã lắp đặt') return false;
+        if (ACTIVE_PRESET === 'INSTALLED_UNPAID' && (r.installStatus !== 'Đã lắp đặt' || r.paymentStatus === 'Đã thanh toán')) return false;
+        if (ACTIVE_PRESET === 'OVERDUE_PAY' && !r.warnPay.toLowerCase().includes('quá hạn')) return false;
+        if (ACTIVE_PRESET === 'OVERDUE_SIGN' && !r.warnSign.toLowerCase().includes('quá hạn')) return false;
+
         for (let i = 0; i < kwTerms.length; i++) {
           if (!r._searchBlob.includes(kwTerms[i])) return false;
         }
         return true;
       });
 
-      renderTable();
+      if (SORT_COL) sortRowsInPlace();
+      renderResults();
+    }
+
+    function sortBy(col) {
+      if (SORT_COL === col) SORT_ASC = !SORT_ASC;
+      else { SORT_COL = col; SORT_ASC = true; }
+      sortRowsInPlace();
+      renderResults();
+    }
+
+    function sortRowsInPlace() {
+      FILTERED_ROWS.sort((a, b) => {
+        let va = a[SORT_COL], vb = b[SORT_COL];
+        if (SORT_COL === '_money' || SORT_COL === '_row') {
+          return SORT_ASC ? (va - vb) : (vb - va);
+        }
+        return SORT_ASC
+          ? String(va || '').localeCompare(String(vb || ''), 'vi')
+          : String(vb || '').localeCompare(String(va || ''), 'vi');
+      });
     }
 
     function statusBadge(val) {
@@ -457,33 +532,74 @@
       return `<span class="badge badge-warn">${escapeHtml(val)}</span>`;
     }
 
-    function renderTable() {
-      let installed = 0, paid = 0, totalVal = 0;
+    function renderResults() {
+      let installed = 0, paid = 0, warnCount = 0, totalVal = 0;
       for (let i = 0; i < FILTERED_ROWS.length; i++) {
         const r = FILTERED_ROWS[i];
         if (r.installStatus === 'Đã lắp đặt') installed++;
         if (r.paymentStatus === 'Đã thanh toán') paid++;
-        totalVal += parseMoney(r.contractValue);
+        if (r.warnPay.toLowerCase().includes('quá hạn') || r.warnSign.toLowerCase().includes('quá hạn')) warnCount++;
+        totalVal += r._money;
       }
 
-      document.getElementById('countPill').textContent = `Kết quả: ${FILTERED_ROWS.length.toLocaleString('vi-VN')} dòng`;
-      document.getElementById('installedPill').textContent = `Đã lắp đặt: ${installed.toLocaleString('vi-VN')}`;
-      document.getElementById('paidPill').textContent = `Đã thanh toán: ${paid.toLocaleString('vi-VN')}`;
-      document.getElementById('valuePill').textContent = `Tổng giá trị HĐ: ${totalVal.toLocaleString('vi-VN')} đ`;
+      const n = FILTERED_ROWS.length;
+      document.getElementById('kpiTotal').textContent = n.toLocaleString('vi-VN');
+      document.getElementById('kpiTotalSub').textContent = `Trên tổng ${ALL_ROWS.length.toLocaleString('vi-VN')} dòng`;
+      document.getElementById('kpiInstalled').textContent = installed.toLocaleString('vi-VN');
+      document.getElementById('kpiInstalledPct').textContent = n ? `${(installed * 100 / n).toFixed(1)}%` : '0%';
+      document.getElementById('kpiPaid').textContent = paid.toLocaleString('vi-VN');
+      document.getElementById('kpiPaidPct').textContent = n ? `${(paid * 100 / n).toFixed(1)}%` : '0%';
+      document.getElementById('kpiWarn').textContent = warnCount.toLocaleString('vi-VN');
+      document.getElementById('kpiValue').textContent = `${totalVal.toLocaleString('vi-VN')} đ`;
 
       const slice = FILTERED_ROWS.slice(0, DISPLAY_LIMIT);
-      document.getElementById('limitLabel').textContent = DISPLAY_LIMIT;
-      document.getElementById('loadMoreBtn').style.display = FILTERED_ROWS.length > DISPLAY_LIMIT ? 'inline-block' : 'none';
+      document.getElementById('loadMoreBtn').style.display = n > DISPLAY_LIMIT ? 'inline-block' : 'none';
 
+      const container = document.getElementById('resultContainer');
       if (slice.length === 0) {
-        document.getElementById('tableWrap').innerHTML = '<div class="loading">Không tìm thấy hồ sơ nào khớp bộ lọc hiện tại.</div>';
+        container.innerHTML = '<div class="panel loading">Không tìm thấy hồ sơ nào khớp bộ lọc hiện tại.</div>';
         return;
       }
 
-      const html = [
-        '<table><thead><tr>',
-        '<th>Dòng</th><th>Order</th><th>Hợp đồng</th><th>Khách hàng</th><th>Cơ sở</th>',
-        '<th>Tỉnh/TP</th><th>Sale</th><th>Lắp đặt</th><th>Thanh toán</th><th>Giá trị HĐ</th>',
+      if (VIEW_MODE === 'cards') {
+        container.innerHTML = '<div class="cards-grid">' + slice.map((r, idx) => `
+          <div class="data-card" onclick="openDetail(${idx})">
+            <div class="dc-head">
+              <span class="dc-order">${escapeHtml(r.order || 'Chưa có Order')}</span>
+              <span style="font-size:11px; color:var(--muted);">Dòng ${r._row}</span>
+            </div>
+            <div class="dc-title">${escapeHtml(r.facility || r.account)}</div>
+            <div class="dc-sub">KH: ${escapeHtml(r.account || '-')}</div>
+            <div class="dc-sub">📍 ${escapeHtml(r.province || '-')} ${r.team ? '• ' + escapeHtml(r.team) : ''}</div>
+            <div class="dc-sub">👤 ${escapeHtml(r.sale || r.agent || '-')}</div>
+            <div class="dc-badges">
+              ${statusBadge(r.orderStatus)}
+              ${statusBadge(r.installStatus)}
+              ${statusBadge(r.paymentStatus)}
+            </div>
+            <div class="dc-foot">
+              <span style="font-weight:700;">${r._money.toLocaleString('vi-VN')} đ</span>
+              <span style="color:var(--primary); font-weight:600;">Xem chi tiết →</span>
+            </div>
+          </div>
+        `).join('') + '</div>';
+        return;
+      }
+
+      const arrow = c => SORT_COL === c ? (SORT_ASC ? ' ▲' : ' ▼') : '';
+      container.innerHTML = [
+        '<div class="table-wrap"><table><thead><tr>',
+        `<th onclick="sortBy('_row')">Dòng${arrow('_row')}</th>`,
+        `<th onclick="sortBy('order')">Order${arrow('order')}</th>`,
+        `<th onclick="sortBy('contract')">Hợp đồng${arrow('contract')}</th>`,
+        `<th onclick="sortBy('account')">Khách hàng${arrow('account')}</th>`,
+        `<th onclick="sortBy('facility')">Cơ sở${arrow('facility')}</th>`,
+        `<th onclick="sortBy('province')">Tỉnh/TP${arrow('province')}</th>`,
+        `<th onclick="sortBy('sale')">Sale${arrow('sale')}</th>`,
+        `<th onclick="sortBy('installStatus')">Lắp đặt${arrow('installStatus')}</th>`,
+        `<th onclick="sortBy('installDate')">Ngày lắp${arrow('installDate')}</th>`,
+        `<th onclick="sortBy('paymentStatus')">Thanh toán${arrow('paymentStatus')}</th>`,
+        `<th onclick="sortBy('_money')">Giá trị HĐ${arrow('_money')}</th>`,
         '</tr></thead><tbody>',
         slice.map((r, idx) => `
           <tr onclick="openDetail(${idx})">
@@ -495,19 +611,18 @@
             <td>${escapeHtml(r.province)}</td>
             <td title="${escapeHtml(r.sale)}">${escapeHtml(r.sale)}</td>
             <td>${statusBadge(r.installStatus)}</td>
+            <td>${escapeHtml(r.installDate)}</td>
             <td>${statusBadge(r.paymentStatus)}</td>
-            <td style="text-align:right;">${parseMoney(r.contractValue).toLocaleString('vi-VN')}</td>
+            <td style="text-align:right;">${r._money.toLocaleString('vi-VN')}</td>
           </tr>
         `).join(''),
-        '</tbody></table>'
+        '</tbody></table></div>'
       ].join('');
-
-      document.getElementById('tableWrap').innerHTML = html;
     }
 
     function showMore() {
       DISPLAY_LIMIT += 200;
-      renderTable();
+      renderResults();
     }
 
     function openDetail(idx) {
@@ -515,12 +630,12 @@
       if (!r) return;
       document.getElementById('detailTitle').textContent = `Hồ sơ ${r.order || ''} — ${r.facility || r.account || ''} (Dòng ${r._row})`;
       const fields = [
-        ['Stage CRM', r.stage], ['Mã Order', r.order], ['Mã Hợp đồng', r.contract],
-        ['Số Hợp đồng', r.contractNo], ['Loại HĐ', r.contractType], ['Giá trị HĐ', parseMoney(r.contractValue).toLocaleString('vi-VN') + ' đ'],
-        ['Khách hàng', r.account], ['Cơ sở', r.facility], ['Mã cơ sở', r.facilityCode],
-        ['MST', r.mst], ['SĐT', r.phone], ['Địa chỉ', r.address],
-        ['Tỉnh/TP', r.province], ['Đội khu vực', r.team], ['Leader', r.leader],
-        ['Sale', r.sale], ['Đại lý', r.agent], ['Thiết bị', r.deviceType],
+        ['Stage CRM', r.stage], ['Ngày tạo đơn', r.createdDate], ['Mã Order', r.order],
+        ['Mã Hợp đồng', r.contract], ['Số Hợp đồng', r.contractNo], ['Loại HĐ', r.contractType],
+        ['Giá trị HĐ', r._money.toLocaleString('vi-VN') + ' đ'], ['Khách hàng', r.account], ['Cơ sở', r.facility],
+        ['Mã cơ sở', r.facilityCode], ['MST', r.mst], ['SĐT', r.phone],
+        ['Địa chỉ', r.address], ['Tỉnh/TP', r.province], ['Đội khu vực', r.team],
+        ['Leader', r.leader], ['Sale', r.sale], ['Đại lý', r.agent],
         ['Tình trạng đơn', r.orderStatus], ['Tình trạng lắp đặt', r.installStatus], ['Ngày lắp đặt', r.installDate],
         ['Đơn vị lắp đặt', r.installUnit], ['WorkOrder ID', r.woId], ['Ticket FTEL', r.ftelId],
         ['Tình trạng thanh toán', r.paymentStatus], ['Mã thanh toán', r.paymentNo], ['Ngày thanh toán', r.paymentDate],

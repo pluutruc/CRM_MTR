@@ -16,6 +16,7 @@ const SEARCH_CONFIG = {
     account: '[Bc] Account: Account Name',
     facility: 'Facility: Facility Name',
     ward: 'Facility: Ward',
+    createdDate: '[Bc] Created Date',
     order: 'Order',
     contract: '[Hđ] Contract: Contract Name',
     contractNo: '[Hđ] Số Hợp Đồng',
