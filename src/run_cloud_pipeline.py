@@ -29,12 +29,12 @@ from src.merge_engine import build_orphan_audit, merge_five_sources  # noqa: E40
 from src.quality_gate import run_quality_gates  # noqa: E402
 from src.utils import normalize_text_clean, normalize_text_lower  # noqa: E402
 
-# Cấu hình ID (Môi trường TEST MTR_ver000)
+# Cấu hình ID (Lưu trữ & cấu hình tại MTR_ver000, đích ghi thật tại DU LIEU NGUON-KV MIEN TRUNG)
 INPUT_FOLDER_ID = os.getenv("INPUT_FOLDER_ID", "1lj4PpaO0ARiGiWJM60f1ce9dMEMaN1QY")
 REF_FOLDER_ID = os.getenv("REF_FOLDER_ID", "1KMM7XevpzhnjGMJ_xy8pVKsenYpO3Dqe")
 DATASTORE_FOLDER_ID = os.getenv("DATASTORE_FOLDER_ID", "1rq46rT5LWWPKKOJ-fi2zvgK4PPQWpTzd")
 SCOPE_CONFIG_SHEET_ID = os.getenv("SCOPE_CONFIG_SHEET_ID", "1KZPIetFWrKPiQTEprH6yq_QMJK3HArPbFRim44__a04")
-DEST_SHEET_ID = os.getenv("DEST_SHEET_ID", "1jPu0dH9mm7Xrd_3f6_zslQNgvPHNyuxgTv8nwarZ580")
+DEST_SHEET_ID = os.getenv("DEST_SHEET_ID", "1zIsYLNmazEavNj4Y2yxd0cl-obWifevHD1ZPTaXdza0")
 DIFF_SHEET_ID = os.getenv("DIFF_SHEET_ID", "13HoSlOvSwm3YN5ZJsP4GJ7kYrKhNXGUJg2bEB-myOo0")
 UPDATE_MODE = os.getenv("UPDATE_MODE", "FULL_REPLACE")
 
@@ -145,18 +145,18 @@ def ensure_drive_folder(drive_srv, parent_id: str, name: str) -> str:
     return created["id"]
 
 
-def write_worksheet_rows(sh, tab_name: str, rows: list[list], clear_cols: int | None = None) -> None:
-    """Ghi dữ liệu vào tab Google Sheets theo lô, chỉ xóa đúng phạm vi cột cần ghi."""
+def write_worksheet_rows(sh, tab_name: str, rows: list[list], clear_cols: int | None = None, start_row: int = 1) -> None:
+    """Ghi dữ liệu vào tab Google Sheets theo lô, chỉ xóa đúng phạm vi cột từ start_row."""
     try:
         ws = sh.worksheet(tab_name)
     except gspread.WorksheetNotFound:
-        ws = sh.add_worksheet(title=tab_name, rows=max(len(rows) + 50, 100), cols=max(len(rows[0]) if rows else 26, 26))
+        ws = sh.add_worksheet(title=tab_name, rows=max(len(rows) + start_row + 50, 100), cols=max(len(rows[0]) if rows else 26, 26))
     n_cols = clear_cols or (len(rows[0]) if rows else ws.col_count)
-    ws.resize(rows=max(len(rows) + 50, 2), cols=max(ws.col_count, n_cols))
+    ws.resize(rows=max(len(rows) + start_row - 1 + 50, 2), cols=max(ws.col_count, n_cols))
     last_col = rowcol_to_a1(1, n_cols).rstrip("1")
-    ws.batch_clear([f"A1:{last_col}{ws.row_count}"])
+    ws.batch_clear([f"A{start_row}:{last_col}{ws.row_count}"])
     for start in range(0, len(rows), 5000):
-        ws.update(values=rows[start : start + 5000], range_name=f"A{start + 1}", value_input_option="USER_ENTERED")
+        ws.update(values=rows[start : start + 5000], range_name=f"A{start + start_row}", value_input_option="USER_ENTERED")
 
 
 def main() -> None:
@@ -286,8 +286,11 @@ def main() -> None:
     df_out = df_out.fillna("").astype(str).replace(["nan", "NaN", "NaT", "nat"], "")
 
     sh_dest = gc.open_by_key(DEST_SHEET_ID)
-    rows = [df_out.columns.tolist()] + df_out.values.tolist()
-    write_worksheet_rows(sh_dest, "DỮ LIỆU NGUỒN", rows, clear_cols=df_out.shape[1])
+    ws_dest = sh_dest.worksheet("DỮ LIỆU NGUỒN")
+    ac1_val = ws_dest.acell("AC1", value_render_option="FORMULA").value
+    if str(ac1_val or "").startswith("="):
+        ws_dest.update(values=[["Phân loại thiết bị theo Order"]], range_name="AC1", value_input_option="USER_ENTERED")
+    write_worksheet_rows(sh_dest, "DỮ LIỆU NGUỒN", df_out.values.tolist(), clear_cols=df_out.shape[1], start_row=2)
 
     if DIFF_SHEET_ID and (df_prev_m is not None or prev_raw_dfs):
         sh_diff = gc.open_by_key(DIFF_SHEET_ID)
