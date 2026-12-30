@@ -7,7 +7,7 @@
  */
 
 const INPUT_FOLDER_ID = '1lj4PpaO0ARiGiWJM60f1ce9dMEMaN1QY'; // 01_Input_Test
-const GITHUB_OWNER = 'YOUR_GITHUB_USERNAME';
+const GITHUB_OWNER = 'pluutruc';
 const GITHUB_REPO = 'CRM_MTR';
 const START_HOUR = 7;  // 7h sáng
 const END_HOUR = 20;   // 8h tối
