@@ -190,7 +190,6 @@
       font-size: 14px;
     }
 
-    /* Chi tiết 1 dòng dạng Modal Overlay */
     .detail-overlay {
       display: none;
       position: fixed;
@@ -243,7 +242,6 @@
     </div>
   </div>
 
-  <!-- Khối bộ lọc đa tầng -->
   <div class="panel">
     <div class="search-row">
       <input
@@ -257,7 +255,6 @@
       <button class="btn btn-primary" onclick="exportFilteredCsv()">⬇ Xuất CSV kết quả</button>
     </div>
 
-    <!-- Tầng 1: Bộ lọc phân cấp liên hoàn -->
     <div class="filters-grid">
       <div class="filter-box">
         <label>1. Tỉnh / Thành phố</label>
@@ -294,7 +291,6 @@
     </div>
   </div>
 
-  <!-- Thanh thống kê nhanh -->
   <div class="stats-bar">
     <div class="stat-pills">
       <span class="pill" id="countPill">Kết quả: 0 dòng</span>
@@ -305,7 +301,6 @@
     <div style="color: var(--muted);">Bấm vào từng dòng để xem chi tiết 51 trường • Hiển thị tối đa <span id="limitLabel">200</span> dòng/trang</div>
   </div>
 
-  <!-- Bảng kết quả -->
   <div class="table-wrap" id="tableWrap">
     <div class="loading">⏳ Đang nạp dữ liệu từ Google Sheets (lần đầu mất khoảng 3–6 giây)...</div>
   </div>
@@ -314,7 +309,6 @@
     <button class="btn" id="loadMoreBtn" style="display: none;" onclick="showMore()">➕ Xem thêm 200 dòng</button>
   </div>
 
-  <!-- Modal chi tiết -->
   <div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this) closeDetail()">
     <div class="detail-card">
       <div class="detail-head">
@@ -394,7 +388,6 @@
       fillSelect('fDevice', ALL_ROWS.map(r => r.deviceType), false);
     }
 
-    // Lọc liên hoàn (Cascading): chọn Tỉnh -> thu hẹp Đội/Leader/Sale tương ứng
     function onTierChange(tier) {
       const p = document.getElementById('fProvince').value;
       const t = document.getElementById('fTeam').value;

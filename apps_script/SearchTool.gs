@@ -1,15 +1,6 @@
-/**
- * @file SearchTool.gs
- * @description Trình tìm kiếm đa tầng (Multi-level Search) chỉ đọc trên tab 'DỮ LIỆU NGUỒN'
- *              của file DU LIEU NGUON-KV MIEN TRUNG.
- *              Hỗ trợ mở trực tiếp trong Google Sheets (Dialog/Sidebar) hoặc Deploy thành Web App độc lập
- *              để nhiều người tra cứu cùng lúc mà không ảnh hưởng dữ liệu gốc.
- */
-
 const SEARCH_CONFIG = {
   SPREADSHEET_ID: '1zIsYLNmazEavNj4Y2yxd0cl-obWifevHD1ZPTaXdza0',
   SHEET_NAME: 'DỮ LIỆU NGUỒN',
-  // Các cột dùng để lọc đa tầng (Tầng 1) & hiển thị bảng kết quả (ánh xạ theo tên tiêu đề dòng 1)
   FILTER_FIELDS: {
     province: 'Facility: Province',
     team: 'Doi_khu_vuc',
@@ -53,9 +44,6 @@ const SEARCH_CONFIG = {
   }
 };
 
-/**
- * Tạo menu tùy chỉnh khi mở Google Sheet.
- */
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('🔍 Tra cứu CRM')
@@ -64,9 +52,6 @@ function onOpen() {
     .addToUi();
 }
 
-/**
- * Mở giao diện tìm kiếm dạng hộp thoại lớn (dễ xem bảng & bộ lọc đa tầng).
- */
 function openSearchModal() {
   const html = HtmlService.createHtmlOutputFromFile('SearchUI')
     .setWidth(1200)
@@ -74,28 +59,18 @@ function openSearchModal() {
   SpreadsheetApp.getUi().showModalDialog(html, '🔍 Trình Tìm Kiếm Đa Tầng — DỮ LIỆU NGUỒN (KV Miền Trung)');
 }
 
-/**
- * Mở giao diện tìm kiếm dạng Sidebar bên phải.
- */
 function openSearchSidebar() {
   const html = HtmlService.createHtmlOutputFromFile('SearchUI')
     .setTitle('🔍 Tìm kiếm CRM');
   SpreadsheetApp.getUi().showSidebar(html);
 }
 
-/**
- * Hỗ trợ chạy như Web App độc lập (nhiều người tra cứu cùng lúc không cần mở file Sheet).
- */
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('SearchUI')
     .setTitle('Tra cứu CRM Miền Trung — Dữ Liệu Nguồn')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-/**
- * Đọc toàn bộ dữ liệu tab DỮ LIỆU NGUỒN trong 1 lần gọi (Batch Read) và trả về dạng gọn cho trình duyệt.
- * Chỉ đọc (Read-only), không thay đổi bất kỳ ô nào trên Sheet.
- */
 function getSearchDataset() {
   const ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SEARCH_CONFIG.SPREADSHEET_ID);
   const sheet = ss.getSheetByName(SEARCH_CONFIG.SHEET_NAME);
@@ -109,11 +84,9 @@ function getSearchDataset() {
     return { headers: [], rows: [], total: 0, updatedAt: new Date().toLocaleString('vi-VN') };
   }
 
-  // Đọc tiêu đề (dòng 1) và toàn bộ dữ liệu hiển thị (dạng chuỗi đã định dạng ngày/số chuẩn)
   const headers = sheet.getRange(1, 1, 1, lastCol).getDisplayValues()[0].map(h => String(h).trim());
   const rawValues = sheet.getRange(2, 1, lastRow - 1, lastCol).getDisplayValues();
 
-  // Ánh xạ chỉ số cột theo tên Header (an toàn nếu thứ tự cột thay đổi nhẹ)
   const colIdx = {};
   const allWanted = Object.assign({}, SEARCH_CONFIG.FILTER_FIELDS, SEARCH_CONFIG.KEY_FIELDS);
   Object.keys(allWanted).forEach(alias => {
@@ -124,7 +97,6 @@ function getSearchDataset() {
   const rows = [];
   for (let i = 0; i < rawValues.length; i++) {
     const r = rawValues[i];
-    // Bỏ qua các dòng đệm trống ở cuối bảng
     const hasData = (colIdx.order >= 0 && r[colIdx.order]) || (colIdx.facility >= 0 && r[colIdx.facility]) || (colIdx.account >= 0 && r[colIdx.account]);
     if (!hasData) continue;
 
