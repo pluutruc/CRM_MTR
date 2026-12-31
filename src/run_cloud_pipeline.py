@@ -320,6 +320,7 @@ def main() -> None:
     if str(ac1_val or "").startswith("="):
         ws_dest.update(values=[["Phân loại thiết bị theo Order"]], range_name="AC1", value_input_option="USER_ENTERED")
     write_worksheet_rows(sh_dest, "DỮ LIỆU NGUỒN", out_rows, clear_cols=df_out.shape[1], start_row=2)
+    ws_dest.format(f"AI2:AI{len(out_rows) + 1}", {"numberFormat": {"type": "NUMBER", "pattern": "#,##0"}})
 
     if DIFF_SHEET_ID and (df_prev_m is not None or prev_raw_dfs):
         sh_diff = gc.open_by_key(DIFF_SHEET_ID)
