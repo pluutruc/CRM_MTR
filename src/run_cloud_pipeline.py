@@ -302,12 +302,24 @@ def main() -> None:
     df_out = select_columns_by_name(df_filtered, DLN_MTR_51_COLS, rename_map={"[Bc] MST": "MST", "BZ": "Tên leader", "[Tt] Payment Date": "Ngày thanh toán"})
     df_out = df_out.fillna("").astype(str).replace(["nan", "NaN", "NaT", "nat"], "")
 
+    # Đưa các cột số (Gia_tri_Hop_dong, [Bc] Quantity) về kiểu số nguyên thực để Google Sheets vi_VN không lưu thành văn bản ".0"
+    num_col_idxs = [i for i, c in enumerate(df_out.columns) if c in ("Gia_tri_Hop_dong", "[Bc] Quantity")]
+    out_rows = df_out.values.tolist()
+    for row in out_rows:
+        for idx in num_col_idxs:
+            val = row[idx].strip()
+            if val:
+                try:
+                    row[idx] = int(round(float(val)))
+                except ValueError:
+                    pass
+
     sh_dest = gc.open_by_key(DEST_SHEET_ID)
     ws_dest = sh_dest.worksheet("DỮ LIỆU NGUỒN")
     ac1_val = ws_dest.acell("AC1", value_render_option="FORMULA").value
     if str(ac1_val or "").startswith("="):
         ws_dest.update(values=[["Phân loại thiết bị theo Order"]], range_name="AC1", value_input_option="USER_ENTERED")
-    write_worksheet_rows(sh_dest, "DỮ LIỆU NGUỒN", df_out.values.tolist(), clear_cols=df_out.shape[1], start_row=2)
+    write_worksheet_rows(sh_dest, "DỮ LIỆU NGUỒN", out_rows, clear_cols=df_out.shape[1], start_row=2)
 
     if DIFF_SHEET_ID and (df_prev_m is not None or prev_raw_dfs):
         sh_diff = gc.open_by_key(DIFF_SHEET_ID)

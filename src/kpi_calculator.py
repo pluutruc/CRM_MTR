@@ -156,7 +156,17 @@ def compute_kpi_columns(df_src: pd.DataFrame, refs: dict[str, pd.DataFrame]) -> 
 
     aw_clean = df["[Tt] Payment Status"].fillna("").astype(str).str.strip()
     is_bw_before = (df["Ngày xuất hóa đơn"].notna() & (df["Ngày xuất hóa đơn"] <= pd.to_datetime("2025-09-12"))).fillna(False)
-    bg_clean = df["[Tt] Sub Total"].fillna("").astype(str).str.replace("VND", "", regex=False).str.replace(".", "", regex=False).str.strip()
+    bg_raw = (
+        df["[Tt] Sub Total"]
+        .fillna("")
+        .astype(str)
+        .str.replace(r"(?i)vnd", "", regex=True)
+        .str.replace(",", "", regex=False)
+        .str.strip()
+    )
+    # Bỏ phần thập phân .0 / .00 khi đọc từ Excel trước khi xóa dấu chấm hàng nghìn (tránh nhân 10x)
+    bg_no_dec = bg_raw.str.replace(r"^(\d+)\.0+$", r"\1", regex=True)
+    bg_clean = bg_no_dec.str.replace(".", "", regex=False).str.strip()
     is_bg_zero = (bg_clean != "") & pd.to_numeric(bg_clean, errors="coerce").eq(0)
     ay_empty = df["[Tt] Invoice Datetime"].fillna("").astype(str).str.strip() == ""
     waiting_no_inv = aw_clean.eq("Chờ thanh toán") & ay_empty & (inv_url == "")
