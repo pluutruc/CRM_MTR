@@ -1,5 +1,6 @@
 """Module Bước 2: Tính toán 39 cột nghiệp vụ & KPI (BQ:DC, tổng 107 cột)."""
 
+import re
 import time
 import numpy as np
 import pandas as pd
@@ -156,18 +157,33 @@ def compute_kpi_columns(df_src: pd.DataFrame, refs: dict[str, pd.DataFrame]) -> 
 
     aw_clean = df["[Tt] Payment Status"].fillna("").astype(str).str.strip()
     is_bw_before = (df["Ngày xuất hóa đơn"].notna() & (df["Ngày xuất hóa đơn"] <= pd.to_datetime("2025-09-12"))).fillna(False)
-    bg_raw = (
-        df["[Tt] Sub Total"]
-        .fillna("")
-        .astype(str)
-        .str.replace(r"(?i)vnd", "", regex=True)
-        .str.replace(",", "", regex=False)
-        .str.strip()
-    )
-    # Bỏ phần thập phân .0 / .00 khi đọc từ Excel trước khi xóa dấu chấm hàng nghìn (tránh nhân 10x)
-    bg_no_dec = bg_raw.str.replace(r"^(\d+)\.0+$", r"\1", regex=True)
-    bg_clean = bg_no_dec.str.replace(".", "", regex=False).str.strip()
-    is_bg_zero = (bg_clean != "") & pd.to_numeric(bg_clean, errors="coerce").eq(0)
+
+    def _parse_vnd_amount(val) -> float | None:
+        if val is None or (isinstance(val, float) and np.isnan(val)):
+            return None
+        if isinstance(val, (int, float, np.integer, np.floating)):
+            return float(val)
+        s = re.sub(r"(?i)vnd", "", str(val)).strip()
+        if not s or s.lower() in ("nan", "none"):
+            return None
+        # Chuẩn VN: 584.800.000 hoặc 584.800.000,0 hoặc 584800000,0
+        if re.match(r"^-?\d{1,3}(\.\d{3})+(,\d+)?$", s) or re.match(r"^-?\d+,\d+$", s):
+            s = s.replace(".", "").replace(",", ".")
+        # Chuẩn Quốc tế: 584,800,000 hoặc 584,800,000.0
+        elif re.match(r"^-?\d{1,3}(,\d{3})+(\.\d+)?$", s):
+            s = s.replace(",", "")
+        # Float string: 584800000.0 / 584800000.00
+        elif re.match(r"^-?\d+\.\d+$", s):
+            pass
+        else:
+            s = s.replace(".", "").replace(",", "")
+        try:
+            return float(s)
+        except ValueError:
+            return None
+
+    parsed_bg = df["[Tt] Sub Total"].apply(_parse_vnd_amount)
+    is_bg_zero = parsed_bg.eq(0).fillna(False)
     ay_empty = df["[Tt] Invoice Datetime"].fillna("").astype(str).str.strip() == ""
     waiting_no_inv = aw_clean.eq("Chờ thanh toán") & ay_empty & (inv_url == "")
 
@@ -177,7 +193,7 @@ def compute_kpi_columns(df_src: pd.DataFrame, refs: dict[str, pd.DataFrame]) -> 
         default="",
     )
 
-    df["Gia_tri_Hop_dong"] = pd.to_numeric(bg_clean, errors="coerce")
+    df["Gia_tri_Hop_dong"] = pd.to_numeric(parsed_bg, errors="coerce")
 
     # 6. Mốc Tháng & Năm
     df["[Bc] Created Date_dt"] = pd.to_datetime(df["[Bc] Created Date"], dayfirst=True, errors="coerce")
